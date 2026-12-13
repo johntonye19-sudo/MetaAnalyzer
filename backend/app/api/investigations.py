@@ -41,6 +41,20 @@ async def create_investigation(
     return investigation
 
 
+@router.get("", response_model=list[InvestigationResponse])
+async def list_investigations(
+    subject: str = Depends(get_current_subject),
+    db: AsyncSession = Depends(get_db),
+) -> list[Investigation]:
+    result = await db.execute(
+        select(Investigation)
+        .join(InvestigationMember, InvestigationMember.investigation_id == Investigation.id)
+        .where(InvestigationMember.user_id == int(subject))
+        .order_by(Investigation.created_at.desc())
+    )
+    return list(result.scalars().all())
+
+
 @router.get("/{investigation_id}", response_model=InvestigationResponse)
 async def get_investigation(investigation: Investigation = Depends(authorized_investigation)) -> Investigation:
     return investigation
