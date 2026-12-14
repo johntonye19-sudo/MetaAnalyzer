@@ -8,8 +8,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
+import app.auth.entities  # noqa: F401
 from app.core.celery_app import celery_app
 from app.core.config import get_settings
+import app.investigations.entities  # noqa: F401
 from app.investigations.audit import append_audit_event
 from app.investigations.evidence import Evidence
 
