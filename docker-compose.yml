@@ -36,6 +36,27 @@ services:
       redis:
         condition: service_started
 
+  worker:
+    build: ./backend
+    command: ["celery", "-A", "app.core.celery_app:celery_app", "worker", "--loglevel=INFO"]
+    user: "10001:0"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATABASE_URL: postgresql+asyncpg://metaanalyzer:metaanalyzer@postgres:5432/metaanalyzer
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_ROOT: /var/lib/metaanalyzer/evidence
+    volumes:
+      - evidence_data:/var/lib/metaanalyzer/evidence:ro
+    depends_on:
+      backend:
+        condition: service_started
+
   frontend:
     build: ./frontend
     ports:

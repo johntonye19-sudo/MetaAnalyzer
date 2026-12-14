@@ -16,6 +16,12 @@ docker compose up --build
 - API documentation: http://localhost:8000/docs
 - Health: http://localhost:8000/api/health
 
+The initial workspace supports account registration, sign-in, investigation
+creation, and member-scoped evidence intake. Uploaded evidence is stored under a
+generated key with a SHA-256 integrity record, analyzed asynchronously with
+ExifTool, and integrity-checked before download. Evidence lifecycle events are
+recorded in a verifiable per-investigation audit chain.
+
 ## Development
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) for architecture and implementation progress.
