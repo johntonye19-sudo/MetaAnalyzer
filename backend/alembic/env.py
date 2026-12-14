@@ -9,6 +9,8 @@ from app.core.config import get_settings
 from app.core.models import Base
 import app.auth.entities  # noqa: F401
 import app.investigations.entities  # noqa: F401
+import app.investigations.evidence  # noqa: F401
+import app.investigations.audit  # noqa: F401
 
 config = context.config
 settings = get_settings()
