@@ -1,4 +1,3 @@
-from datetime import datetime, timezone
 from typing import Any
 
 from alembic import context
@@ -38,18 +37,22 @@ async def run_async_migrations() -> None:
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
-    async with connectable.connect() as connection:
-        await connection.run_sync(
-            lambda sync_connection: context.configure(
-                connection=sync_connection,
-                target_metadata=Base.metadata,
-                include_object=include_object,
-                compare_type=True,
-            )
-        )
-        async with context.begin_transaction():
-            await connection.run_sync(lambda _: context.run_migrations())
-    await connectable.dispose()
+    try:
+        async with connectable.connect() as connection:
+            await connection.run_sync(do_run_migrations)
+    finally:
+        await connectable.dispose()
+
+
+def do_run_migrations(connection: Any) -> None:
+    context.configure(
+        connection=connection,
+        target_metadata=Base.metadata,
+        include_object=include_object,
+        compare_type=True,
+    )
+    with context.begin_transaction():
+        context.run_migrations()
 
 
 def run_migrations_online() -> None:

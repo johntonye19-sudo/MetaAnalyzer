@@ -123,7 +123,11 @@ def test_evidence_upload_persists_hash_and_lists_record(client: TestClient, monk
         returncode = 0
 
         async def communicate(self):
-            return b'[{"SourceFile":"/private/path","File:FileType":"JPEG"}]', b""
+            return (
+                b'[{"SourceFile":"/private/path","File:FileType":"JPEG",'
+                b'"EXIF:Make":"Camera Maker","System:Directory":"/container/path"}]',
+                b"",
+            )
 
     monkeypatch.setattr(
         "app.api.evidence.get_settings",
@@ -184,7 +188,10 @@ def test_evidence_upload_persists_hash_and_lists_record(client: TestClient, monk
     assert [item["id"] for item in listing.json()] == [evidence["id"]]
     processed = listing.json()[0]
     assert processed["analysis_status"] == "completed"
-    assert processed["extracted_metadata"] == {"File:FileType": "JPEG"}
+    assert processed["extracted_metadata"] == {
+        "File:FileType": "JPEG",
+        "EXIF:Make": "Camera Maker",
+    }
     assert processed["analysis_error"] is None
 
     events_response = client.get(

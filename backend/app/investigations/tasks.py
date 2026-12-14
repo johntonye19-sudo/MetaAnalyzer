@@ -8,8 +8,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
+import app.auth.entities  # noqa: F401
 from app.core.celery_app import celery_app
 from app.core.config import get_settings
+import app.investigations.entities  # noqa: F401
 from app.investigations.audit import append_audit_event
 from app.investigations.evidence import Evidence
 
@@ -50,7 +52,7 @@ async def _extract_metadata(evidence_id: int) -> None:
             "-G1",
             "-a",
             "-s",
-            "-fast2",
+            "-u",
             str(evidence_path),
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
@@ -67,7 +69,11 @@ async def _extract_metadata(evidence_id: int) -> None:
 
         parsed = json.loads(stdout)
         metadata = parsed[0] if parsed else {}
-        metadata.pop("SourceFile", None)
+        metadata = {
+            key: value
+            for key, value in metadata.items()
+            if key != "SourceFile" and not key.startswith("System:")
+        }
         async with session_factory() as db:
             result = await db.execute(select(Evidence).where(Evidence.id == evidence_id))
             evidence = result.scalar_one_or_none()
